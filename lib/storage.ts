@@ -47,18 +47,30 @@ export function addStrike(s: Strike) {
 
 export function getState(): AppState {
   if (typeof window === "undefined") {
-    return { tradesToday: 0, lossesToday: 0, cooldownUntil: null, dayLocked: false, lastSessionDate: "", lastStreakDate: "" };
+    return {
+      tradesToday: 0, lossesToday: 0, cooldownUntil: null,
+      dayLocked: false, lastSessionDate: "", lastStreakDate: "",
+      triggerAlertUntil: null, triggerAlertGate: null, triggerAlertNote: null,
+    };
   }
   const raw = localStorage.getItem(KEYS.state);
   if (!raw) {
     const fresh: AppState = {
       tradesToday: 0, lossesToday: 0, cooldownUntil: null,
       dayLocked: false, lastSessionDate: today(), lastStreakDate: "",
+      triggerAlertUntil: null, triggerAlertGate: null, triggerAlertNote: null,
     };
     localStorage.setItem(KEYS.state, JSON.stringify(fresh));
     return fresh;
   }
-  return JSON.parse(raw);
+  const parsed = JSON.parse(raw);
+  // Backwards-compat: fill missing fields for existing users
+  return {
+    ...parsed,
+    triggerAlertUntil: parsed.triggerAlertUntil ?? null,
+    triggerAlertGate: parsed.triggerAlertGate ?? null,
+    triggerAlertNote: parsed.triggerAlertNote ?? null,
+  };
 }
 export function setState(s: AppState) {
   if (typeof window === "undefined") return;

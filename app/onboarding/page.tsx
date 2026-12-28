@@ -34,11 +34,11 @@ export default function Onboarding() {
       savedTotal: 0, daysOnStreak: 0, confidenceScore: 50,
     };
     setRules(r);
-    setState({
-      tradesToday: 0, lossesToday: 0, cooldownUntil: null,
-      dayLocked: false, lastSessionDate: today(), lastStreakDate: "",
-    });
-    router.replace("/guard");
+setState({
+  tradesToday: 0, lossesToday: 0, cooldownUntil: null,
+  dayLocked: false, lastSessionDate: today(), lastStreakDate: "",
+  triggerAlertUntil: null, triggerAlertGate: null, triggerAlertNote: null,
+});
   }
 
   return (
