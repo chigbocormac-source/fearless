@@ -19,6 +19,7 @@ export default function Dashboard() {
   const stats = computeStats(trades);
   const band = scoreBand(rules.confidenceScore);
   const ladder = [10, 100, 500, 5000];
+  const cleanProgress = Math.min(100, (rules.cleanTradeCount / 10) * 100);
 
   return (
     <div className="p-6 pb-24 max-w-md mx-auto">
@@ -27,6 +28,7 @@ export default function Dashboard() {
         Level {rules.level} · {rules.cleanTradeCount}/10 clean trades
       </p>
 
+      {/* Profit Lock */}
       <div className="mt-4 p-5 rounded-2xl bg-linear-to-br from-emerald-900 to-zinc-900 border border-emerald-700">
         <div className="text-xs text-emerald-400">PROFIT LOCK</div>
         <div className="text-3xl font-bold mt-1">${rules.savedTotal.toFixed(2)}</div>
@@ -39,19 +41,44 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="mt-4 p-5 rounded-2xl bg-zinc-900 border border-zinc-800">
-        <div className="text-xs text-zinc-400">CONFIDENCE SCORE</div>
-        <div className="text-3xl font-bold">
-          {rules.confidenceScore}<span className="text-base text-zinc-500">/100</span>
+      {/* Confidence Score + Streak */}
+      <div className="grid grid-cols-2 gap-3 mt-4">
+        <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800">
+          <div className="text-xs text-zinc-400">CONFIDENCE</div>
+          <div className="text-2xl font-bold">
+            {rules.confidenceScore}<span className="text-sm text-zinc-500">/100</span>
+          </div>
+          <div className="text-xs mt-1">{band.emoji} {band.label}</div>
         </div>
-        <div className="text-sm mt-1">{band.emoji} {band.label}</div>
+        <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800">
+          <div className="text-xs text-zinc-400">STREAK</div>
+          <div className="text-2xl font-bold">🔥 {rules.daysOnStreak}</div>
+          <div className="text-xs mt-1 text-zinc-500">days clean</div>
+        </div>
       </div>
 
+      {/* Clean trades to next level */}
+      <div className="mt-4 p-5 rounded-2xl bg-zinc-900 border border-zinc-800">
+        <div className="flex justify-between text-xs text-zinc-400">
+          <span>NEXT LEVEL (L{rules.level + 1})</span>
+          <span>{rules.cleanTradeCount}/10</span>
+        </div>
+        <div className="mt-2 h-2 rounded-full bg-zinc-800 overflow-hidden">
+          <div className="h-full bg-emerald-500" style={{ width: `${cleanProgress}%` }} />
+        </div>
+        <div className="text-xs text-zinc-500 mt-1">
+          {rules.cleanTradeCount >= 10
+            ? "Ready to level up!"
+            : `${10 - rules.cleanTradeCount} more clean trades to go.`}
+        </div>
+      </div>
+
+      {/* Money Ladder */}
       <div className="mt-4 p-5 rounded-2xl bg-zinc-900 border border-zinc-800">
         <div className="text-xs text-zinc-400">MONEY LADDER</div>
         <div className="flex justify-between text-xs mt-2">
           {ladder.map(v => (
-            <span key={v} className={rules.accountSize >= v ? "text-emerald-400" : "text-zinc-600"}>
+            <span key={v} className={rules.accountSize >= v ? "text-emerald-400 font-semibold" : "text-zinc-600"}>
               ${v}
             </span>
           ))}
@@ -63,6 +90,7 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {/* Small stats */}
       <div className="grid grid-cols-2 gap-3 mt-4">
         <Stat label="Win rate" value={`${stats.winRate}%`} />
         <Stat label="Total P&L" value={`$${stats.pnl}`} />

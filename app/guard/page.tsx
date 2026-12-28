@@ -60,8 +60,13 @@ export default function Guard() {
     router.push("/journal?fear=" + fear + "&breaklock=1");
   }
 
-  const mm = Math.floor(cooldownMs / 60000);
-  const ss = Math.floor((cooldownMs % 60000) / 1000);
+const totalSec = Math.floor(cooldownMs / 1000);
+const hh = Math.floor(totalSec / 3600);
+const mm = Math.floor((totalSec % 3600) / 60);
+const ss = totalSec % 60;
+const timeStr = hh > 0
+  ? `${hh}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`
+  : `${mm}:${String(ss).padStart(2, "0")}`;
 
   return (
     <div className="p-6 pb-24 max-w-md mx-auto">
@@ -70,16 +75,16 @@ export default function Guard() {
         Trades left: {left} / {rules.maxTrades} · Risk cap: ${rules.riskCap.toFixed(2)}
       </p>
 
-      {state.dayLocked && (
-        <div className="mt-4 p-4 rounded-xl bg-red-950 border border-red-800 text-sm">
-          🔒 Day locked. Two losses. Close MT5. Come back tomorrow.
-        </div>
-      )}
-      {isCooldownActive(state) && !state.dayLocked && (
-        <div className="mt-4 p-4 rounded-xl bg-amber-950 border border-amber-800 text-sm">
-          ⏳ Cooldown: {mm}:{String(ss).padStart(2, "0")} — do not revenge trade.
-        </div>
-      )}
+{isCooldownActive(state) && (
+  <div className="mt-4 p-4 rounded-xl bg-amber-950 border border-amber-800 text-sm">
+    ⏳ Cooldown: {timeStr} — do not revenge trade.
+  </div>
+)}
+{state.dayLocked && (
+  <div className="mt-4 p-4 rounded-xl bg-red-950 border border-red-800 text-sm">
+    🔒 Day locked. Two losses. Close MT5. Come back tomorrow.
+  </div>
+)}
 
       <div className="mt-6 space-y-2">
         {rules.gates.map((g, i) => (

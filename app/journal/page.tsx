@@ -61,7 +61,7 @@ function JournalInner() {
     }
     setRules(r);
 
-    router.replace("/dashboard");
+    router.replace(result === "L" ? "/guard" : "/dashboard");
   }
 
   return (
