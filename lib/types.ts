@@ -61,4 +61,7 @@ export interface AppState {
   dayLocked: boolean;
   lastSessionDate: string;
   lastStreakDate: string;
+  triggerAlertUntil: string | null;
+  triggerAlertGate: number | null;
+  triggerAlertNote: string | null;
 }
